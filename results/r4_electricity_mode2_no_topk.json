@@ -1,0 +1,68 @@
+{
+  "config": {
+    "dataset": "electricity",
+    "pretrain_dataset": "electricity",
+    "mode": "mode2",
+    "ablation": "no_topk",
+    "context_len": 96,
+    "patch_size": 8,
+    "d_model": 64,
+    "depth": 2,
+    "pretrain_epochs": 10,
+    "lp_epochs": 3,
+    "ft_epochs": 5,
+    "batch_size": 32,
+    "seed": 42,
+    "horizons": "96,192",
+    "lr": 0.001,
+    "device": "cuda",
+    "amp": true,
+    "max_windows": 4096,
+    "out_json": "results/r4_electricity_mode2_no_topk.json"
+  },
+  "best_pretrain_loss": 2.194043492898345,
+  "horizons": {
+    "96": {
+      "train": {
+        "mse": 0.19683852794880932,
+        "mae": 0.27893809130877595
+      },
+      "val": {
+        "mse": 0.1736184502711992,
+        "mae": 0.2550974966158079
+      },
+      "test": {
+        "mse": 0.1949831145822321,
+        "mae": 0.27653843232528197
+      }
+    },
+    "192": {
+      "train": {
+        "mse": 0.1980163965022205,
+        "mae": 0.2838148658520707
+      },
+      "val": {
+        "mse": 0.1733520440276195,
+        "mae": 0.25793816241270234
+      },
+      "test": {
+        "mse": 0.19710674365113953,
+        "mae": 0.2823068113960829
+      }
+    }
+  },
+  "average": {
+    "train": {
+      "mse": 0.1974274622255149,
+      "mae": 0.28137647858042336
+    },
+    "val": {
+      "mse": 0.17348524714940936,
+      "mae": 0.2565178295142551
+    },
+    "test": {
+      "mse": 0.1960449291166858,
+      "mae": 0.27942262186068245
+    }
+  }
+}

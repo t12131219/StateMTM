@@ -1,0 +1,68 @@
+{
+  "config": {
+    "dataset": "electricity",
+    "pretrain_dataset": "electricity",
+    "mode": "mode2",
+    "ablation": "full",
+    "context_len": 96,
+    "patch_size": 8,
+    "d_model": 64,
+    "depth": 2,
+    "pretrain_epochs": 10,
+    "lp_epochs": 3,
+    "ft_epochs": 5,
+    "batch_size": 32,
+    "seed": 42,
+    "horizons": "96,192",
+    "lr": 0.001,
+    "device": "cuda",
+    "amp": true,
+    "max_windows": 4096,
+    "out_json": "results/r5_electricity_prop_topk.json"
+  },
+  "best_pretrain_loss": 2.2133995164185762,
+  "horizons": {
+    "96": {
+      "train": {
+        "mse": 0.19716637738644768,
+        "mae": 0.27957495028851315
+      },
+      "val": {
+        "mse": 0.17366654396535106,
+        "mae": 0.25563295484598625
+      },
+      "test": {
+        "mse": 0.1952860619667782,
+        "mae": 0.2771871993598661
+      }
+    },
+    "192": {
+      "train": {
+        "mse": 0.1975374163001745,
+        "mae": 0.28282140063843375
+      },
+      "val": {
+        "mse": 0.17284636573719422,
+        "mae": 0.2569940392623576
+      },
+      "test": {
+        "mse": 0.19659074098026516,
+        "mae": 0.28126511940208426
+      }
+    }
+  },
+  "average": {
+    "train": {
+      "mse": 0.1973518968433111,
+      "mae": 0.2811981754634735
+    },
+    "val": {
+      "mse": 0.17325645485127264,
+      "mae": 0.25631349705417195
+    },
+    "test": {
+      "mse": 0.19593840147352168,
+      "mae": 0.27922615938097517
+    }
+  }
+}

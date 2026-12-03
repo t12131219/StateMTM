@@ -1,0 +1,52 @@
+{
+  "config": {
+    "task": "classify",
+    "model": "shufflemtm",
+    "dataset": "NATOPS",
+    "pretrain_dataset": "NATOPS",
+    "patch_size": 8,
+    "d_model": 64,
+    "depth": 2,
+    "n_heads": 4,
+    "seed": 42,
+    "encode_chunk_size": 4096,
+    "pretrain_epochs": 40,
+    "lp_epochs": 10,
+    "ft_epochs": 25,
+    "batch_size": 16,
+    "lr": 0.001,
+    "device": "cuda",
+    "amp": true,
+    "out_json": "results/r8_cls_NATOPS_f0.2_shufflemtm.json",
+    "label_fraction": 0.2
+  },
+  "best_pretrain_loss": 0.5391891307300991,
+  "validation_source": "stratified_holdout",
+  "sample_counts": {
+    "train": 144,
+    "val": 36,
+    "test": 180,
+    "labeled_train": 29,
+    "pretrain": 180
+  },
+  "metrics": {
+    "train": {
+      "accuracy": 0.5833333134651184,
+      "precision": 0.6223811507225037,
+      "recall": 0.5833333134651184,
+      "f1": 0.5794592499732971
+    },
+    "val": {
+      "accuracy": 0.6111111044883728,
+      "precision": 0.5324786305427551,
+      "recall": 0.6111111044883728,
+      "f1": 0.5547581315040588
+    },
+    "test": {
+      "accuracy": 0.5388888716697693,
+      "precision": 0.5773095488548279,
+      "recall": 0.5388888716697693,
+      "f1": 0.5127575993537903
+    }
+  }
+}

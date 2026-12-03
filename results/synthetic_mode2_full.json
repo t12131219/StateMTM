@@ -1,0 +1,67 @@
+{
+  "config": {
+    "dataset": "synthetic",
+    "mode": "mode2",
+    "ablation": "full",
+    "context_len": 64,
+    "patch_size": 8,
+    "d_model": 64,
+    "depth": 2,
+    "pretrain_epochs": 20,
+    "lp_epochs": 5,
+    "ft_epochs": 10,
+    "batch_size": 64,
+    "seed": 42,
+    "horizons": "12,24",
+    "lr": 0.001,
+    "device": "cuda",
+    "amp": true,
+    "max_windows": null,
+    "out_json": "results/synthetic_mode2_full.json"
+  },
+  "best_pretrain_loss": 2.551708802111169,
+  "horizons": {
+    "12": {
+      "train": {
+        "mse": 0.028401413044706343,
+        "mae": 0.12842363978753005
+      },
+      "val": {
+        "mse": 0.030752874099629207,
+        "mae": 0.13331955920911115
+      },
+      "test": {
+        "mse": 0.033134078802667534,
+        "mae": 0.13781866459479095
+      }
+    },
+    "24": {
+      "train": {
+        "mse": 0.04392959768537709,
+        "mae": 0.15757697343254548
+      },
+      "val": {
+        "mse": 0.044884545815423366,
+        "mae": 0.16169835145815253
+      },
+      "test": {
+        "mse": 0.049247530103976235,
+        "mae": 0.1694491907723625
+      }
+    }
+  },
+  "average": {
+    "train": {
+      "mse": 0.03616550536504172,
+      "mae": 0.14300030661003776
+    },
+    "val": {
+      "mse": 0.037818709957526286,
+      "mae": 0.14750895533363184
+    },
+    "test": {
+      "mse": 0.041190804453321885,
+      "mae": 0.15363392768357673
+    }
+  }
+}

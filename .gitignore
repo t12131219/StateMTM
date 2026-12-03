@@ -1,0 +1,46 @@
+# Python bytecode & packaging
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# Virtual environments & secrets
+.venv/
+venv/
+env/
+.env
+.env.*
+
+# Test & static analysis caches
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# Datasets & generated experiment artifacts
+datasets/
+checkpoints/
+logs/
+wandb/
+runs/
+*.log
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+
+# IDE, OS & WSL metadata
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+*:Zone.Identifier

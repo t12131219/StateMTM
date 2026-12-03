@@ -1,0 +1,50 @@
+{
+  "config": {
+    "dataset": "NATOPS",
+    "pretrain_dataset": "NATOPS",
+    "mode": "mode2",
+    "ablation": "full",
+    "label_fraction": 1.0,
+    "patch_size": 8,
+    "d_model": 64,
+    "depth": 2,
+    "pretrain_epochs": 40,
+    "lp_epochs": 10,
+    "ft_epochs": 25,
+    "batch_size": 16,
+    "seed": 42,
+    "lr": 0.001,
+    "device": "cuda",
+    "amp": true,
+    "out_json": "results/r5_cls_NATOPS_mode2.json"
+  },
+  "best_pretrain_loss": 3.0202771610683863,
+  "validation_source": "stratified_holdout",
+  "sample_counts": {
+    "train": 144,
+    "val": 36,
+    "test": 180,
+    "labeled_train": 144,
+    "pretrain": 180
+  },
+  "metrics": {
+    "train": {
+      "accuracy": 0.7430555820465088,
+      "precision": 0.6643289923667908,
+      "recall": 0.743055522441864,
+      "f1": 0.6936559081077576
+    },
+    "val": {
+      "accuracy": 0.6944444179534912,
+      "precision": 0.6320345997810364,
+      "recall": 0.694444477558136,
+      "f1": 0.6530234217643738
+    },
+    "test": {
+      "accuracy": 0.644444465637207,
+      "precision": 0.5845958590507507,
+      "recall": 0.6444444060325623,
+      "f1": 0.6026325821876526
+    }
+  }
+}

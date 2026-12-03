@@ -1,0 +1,51 @@
+{
+  "config": {
+    "pretrain_epochs": 20,
+    "ft_epochs": 15,
+    "device": "cuda",
+    "out_json": "results/r7_mechanisms_d64_reconly.json",
+    "comparison": "rec_only",
+    "max_windows": 2048,
+    "batch_size": 32,
+    "d_model": 64,
+    "seed": 42,
+    "lr": 0.001,
+    "mode": "mode2",
+    "depth": 2
+  },
+  "forecasting": {
+    "dataset": "ETTh1",
+    "horizon": 96,
+    "cka": {
+      "pretrained": 0.9457070479293989,
+      "fine_tuned": 0.6117027383783588,
+      "abs_delta_cka": 0.3340043095510401
+    },
+    "capacity_robustness": {
+      "full": {
+        "train_error": 0.3389705743175,
+        "test_error": 0.33514258868637536,
+        "generalization_error": 0.3886826141249566,
+        "w_difference": 0.055517165189875026
+      },
+      "rec_only": {
+        "train_error": 0.3274106243625283,
+        "test_error": 0.3353678598290398,
+        "generalization_error": 0.39086494577072917,
+        "w_difference": 0.07668550751571145
+      }
+    },
+    "windows": {
+      "train": 2048,
+      "test": 2048
+    }
+  },
+  "classification": {
+    "dataset": "BasicMotions",
+    "cka": {
+      "pretrained": 0.9518183373359212,
+      "fine_tuned": 0.8980207727033916,
+      "abs_delta_cka": 0.053797564632529604
+    }
+  }
+}
