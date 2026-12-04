@@ -68,7 +68,15 @@ def test_forecast_and_classify():
         model.forecast(x), model.normalization.denormalize(model.forecasting_head(fused), stats)
     )
     weights = model.v2_classification_pool(global_state).softmax(1)
-    features = torch.cat(((weights * global_state).sum(1), encoded.mean((2, 3)).flatten(1)), dim=1)
+    ch_repr = encoded.mean((2, 3))
+    ch_weights = model.v2_channel_pool(ch_repr).softmax(1)
+    features = torch.cat((
+        (weights * global_state).sum(1),
+        (ch_weights * ch_repr).sum(1),
+        model.v2_channel_proj(ch_repr).flatten(1),
+    ), dim=1)
+    assert features.shape == (2, 2 * 8 + 3 * 4)
+    assert model.v2_classification_head[1].p == 0.2
     assert model.classify(x).shape == (2, 4)
     torch.testing.assert_close(model.classify(x), model.v2_classification_head(features))
 

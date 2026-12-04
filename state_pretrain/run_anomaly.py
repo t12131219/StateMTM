@@ -145,13 +145,10 @@ def score_timestamps(model, batches, device, autocast):
 def train_reconstruction(model, batches, args, device, autocast, scaler):
     if not args.ft_epochs:
         return
-<<<<<<< HEAD
-=======
     reconstruct_options = {}
     mask_ratio = getattr(args, "ad_mask_ratio", 0.0)
     if mask_ratio > 0 and args.model == "statemtm" and args.arch == "v2":
         reconstruct_options["mask_ratio"] = mask_ratio
->>>>>>> e000ef7 (12_4 21:20 V2)
     optimizer = torch.optim.AdamW(model.parameters(), lr=args.lr)
     scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=args.ft_epochs)
     model.train()
@@ -161,11 +158,7 @@ def train_reconstruction(model, batches, args, device, autocast, scaler):
             samples = samples.to(device)
             optimizer.zero_grad()
             with autocast():
-<<<<<<< HEAD
-                loss = F.mse_loss(model.reconstruct(samples).float(), samples)
-=======
                 loss = F.mse_loss(model.reconstruct(samples, **reconstruct_options).float(), samples)
->>>>>>> e000ef7 (12_4 21:20 V2)
             scaler.scale(loss).backward()
             scaler.step(optimizer)
             scaler.update()
@@ -189,15 +182,11 @@ def main(argv=None):
     parser.add_argument("--amp", action="store_true")
     parser.add_argument("--anomaly_ratio", type=float, help="Percentage of training scores above the threshold.")
     parser.add_argument("--out_json", type=Path)
-<<<<<<< HEAD
-    args = parser.parse_args(argv)
-=======
     parser.add_argument("--arch", choices=("v1", "v2"), default="v1")
     parser.add_argument("--ad_mask_ratio", type=float, default=0.0)
     args = parser.parse_args(argv)
     if not 0 <= args.ad_mask_ratio < 1:
         parser.error("--ad_mask_ratio must be in [0, 1).")
->>>>>>> e000ef7 (12_4 21:20 V2)
     if min(args.win_size, args.step, args.train_step, args.patch_size, args.d_model, args.depth, args.batch_size) < 1:
         parser.error("Window size, steps, patch size, width, depth and batch size must be positive.")
     if args.step > args.win_size:
@@ -229,11 +218,8 @@ def main(argv=None):
     training = Windows(train, args.win_size, args.train_step)
     batches = DataLoader(training, batch_size=args.batch_size, shuffle=True)
     options = {} if args.model == "timesnet" else {"patch_size": args.patch_size}
-<<<<<<< HEAD
-=======
     if args.model == "statemtm":
         options["arch"] = args.arch
->>>>>>> e000ef7 (12_4 21:20 V2)
     model = MODELS[args.model](
         train.size(1), args.win_size, d_model=args.d_model, depth=args.depth, **options,
     ).to(device)

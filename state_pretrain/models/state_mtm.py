@@ -77,10 +77,7 @@ class StateMTM(nn.Module):
         adaptive_topk: bool = True,
         use_shared_private: bool = False,
         encode_chunk_size: int = 4096,
-<<<<<<< HEAD
-=======
         arch: Literal["v1", "v2"] = "v1",
->>>>>>> e000ef7 (12_4 21:20 V2)
     ):
         super().__init__()
         if num_channels < 1 or patch_size < 1 or context_length < patch_size:
@@ -93,12 +90,9 @@ class StateMTM(nn.Module):
             raise ValueError("Encoder chunk size must be positive.")
         if not 0 <= mask_ratio < 1 or depth < 1 or horizon < 1:
             raise ValueError("Expected a mask ratio in [0, 1), positive depth and positive horizon.")
-<<<<<<< HEAD
-=======
         if arch not in ("v1", "v2"):
             raise ValueError("Expected arch v1 or v2.")
         self.arch = arch
->>>>>>> e000ef7 (12_4 21:20 V2)
         self.mode = mode
         self.encode_chunk_size = encode_chunk_size
         self.mask_ratio = mask_ratio
@@ -123,21 +117,12 @@ class StateMTM(nn.Module):
         )
         self.encoder = nn.TransformerEncoder(layer, depth, enable_nested_tensor=False)
         self.state_projection = nn.Sequential(nn.LayerNorm(d_model), nn.Linear(d_model, d_model))
-<<<<<<< HEAD
-        self.private_proj = nn.Linear(d_model, d_model) if use_shared_private else None
-=======
         self.private_proj = nn.Linear(d_model, d_model) if arch == "v1" and use_shared_private else None
->>>>>>> e000ef7 (12_4 21:20 V2)
         self.aggregation = LagAwareSoftAttention(
             d_model, num_heads, self.num_patches - 1 if max_lag is None else max_lag,
             top_k=self.effective_top_k, use_lag_bias=use_lag_bias, top_k_ratio=top_k_ratio,
         )
         self.state_norm = nn.LayerNorm(d_model)
-<<<<<<< HEAD
-        self.decoder = nn.Sequential(nn.Linear(2 * d_model, d_model), nn.GELU(), nn.Linear(d_model, patch_size))
-        self.forecasting_head = ForecastingHead(self.num_features * self.num_patches * d_model, horizon)
-        self.classification_head = ClassificationHead(d_model, num_classes) if num_classes is not None else None
-=======
         if arch == "v1":
             self.decoder = nn.Sequential(
                 nn.Linear(2 * d_model, d_model), nn.GELU(), nn.Linear(d_model, patch_size),
@@ -158,11 +143,12 @@ class StateMTM(nn.Module):
             self.v2_patch_head = nn.Linear(d_model, patch_size)
             if num_classes is not None:
                 self.v2_classification_pool = nn.Linear(d_model, 1)
-                width = d_model + num_channels * d_model
+                self.v2_channel_proj = nn.Linear(d_model, 4)
+                self.v2_channel_pool = nn.Linear(d_model, 1)
+                width = d_model + d_model + num_channels * 4
                 self.v2_classification_head = nn.Sequential(
-                    nn.LayerNorm(width), nn.Dropout(0.1), nn.Linear(width, num_classes),
+                    nn.LayerNorm(width), nn.Dropout(0.2), nn.Linear(width, num_classes),
                 )
->>>>>>> e000ef7 (12_4 21:20 V2)
 
     def _partition(self, x: Tensor, ratio: float) -> tuple[Tensor, Tensor]:
         if not 0 <= ratio < 1:
@@ -252,15 +238,6 @@ class StateMTM(nn.Module):
         channels = self.channel.weight[None, :, None, :].expand_as(state)
         return self.decoder(torch.cat((state, channels), dim=-1))
 
-<<<<<<< HEAD
-    def reconstruct(self, x: Tensor) -> Tensor:
-        """Decode every patch from the unmasked encoder in input units."""
-        self._check_input(x)
-        visible, _ = self._partition(x, 0.0)
-        encoded, stats = self._encode(x, visible)
-        _, global_state = self._aggregate(self.state_projection(encoded), visible)
-        patches = self._decode(encoded, global_state, visible, visible)
-=======
     def _v2_decode_all(self, encoded: Tensor, global_state: Tensor, visible: Tensor) -> Tensor:
         channel_states = encoded.mean(dim=2)
         batch, channels, _, width = channel_states.shape
@@ -284,7 +261,6 @@ class StateMTM(nn.Module):
             patches = self._v2_decode_all(encoded, global_state, visible)
         else:
             patches = self._decode(encoded, global_state, visible, visible)
->>>>>>> e000ef7 (12_4 21:20 V2)
         return self.normalization.denormalize(patches.flatten(2).transpose(1, 2), stats)
 
     def forward(self, x: Tensor, mask_ratio: float | None = None) -> StateMTMOutput:
@@ -293,24 +269,16 @@ class StateMTM(nn.Module):
         visible, masked = self._partition(x, self.mask_ratio if mask_ratio is None else mask_ratio)
         encoded, stats = self._encode(x, visible)
         local, global_state = self._aggregate(self.state_projection(encoded), visible)
-<<<<<<< HEAD
-        reconstruction = self._decode(encoded, global_state, visible, masked)
-=======
         batch_indices = torch.arange(x.size(0), device=x.device)[:, None]
         if self.arch == "v2":
             patches = self._v2_decode_all(encoded, global_state, visible)
             reconstruction = patches.transpose(1, 2)[batch_indices, masked].transpose(1, 2)
         else:
             reconstruction = self._decode(encoded, global_state, visible, masked)
->>>>>>> e000ef7 (12_4 21:20 V2)
         reconstruction = (
             reconstruction * stats.scale.transpose(1, 2).unsqueeze(-1)
             + stats.mean.transpose(1, 2).unsqueeze(-1)
         )
-<<<<<<< HEAD
-        batch_indices = torch.arange(x.size(0), device=x.device)[:, None]
-=======
->>>>>>> e000ef7 (12_4 21:20 V2)
         targets = self._patches(x).transpose(1, 2)[batch_indices, masked].transpose(1, 2)
         return StateMTMOutput(reconstruction, targets, masked, visible, local, global_state)
 
@@ -319,36 +287,28 @@ class StateMTM(nn.Module):
         self._check_input(x)
         visible, _ = self._partition(x, 0.0)
         encoded, stats = self._encode(x, visible)
-<<<<<<< HEAD
-        if self.private_proj is not None:
-=======
         if self.arch == "v2":
             _, global_state = self._aggregate(self.state_projection(encoded), visible)
             encoded = encoded + self.v2_forecast_gate * global_state[:, None, None, :, :]
         elif self.private_proj is not None:
->>>>>>> e000ef7 (12_4 21:20 V2)
             _, global_state = self._aggregate(self.state_projection(encoded), visible)
             encoded = self.private_proj(encoded) + global_state[:, None, None, :, :]
         return self.normalization.denormalize(self.forecasting_head(encoded), stats)
 
     def classify(self, x: Tensor) -> Tensor:
         """Predict class logits from unmasked global states."""
-<<<<<<< HEAD
-        if self.classification_head is None:
-=======
         if self.classification_head is None and not hasattr(self, "v2_classification_head"):
->>>>>>> e000ef7 (12_4 21:20 V2)
             raise ValueError("Specify num_classes to enable classification.")
         self._check_input(x)
         visible, _ = self._partition(x, 0.0)
         encoded, _ = self._encode(x, visible)
         _, global_state = self._aggregate(self.state_projection(encoded), visible)
-<<<<<<< HEAD
-=======
         if self.arch == "v2":
             weights = self.v2_classification_pool(global_state).softmax(dim=1)
             pooled = (weights * global_state).sum(dim=1)
-            channels = encoded.mean(dim=(2, 3)).flatten(1)
-            return self.v2_classification_head(torch.cat((pooled, channels), dim=1))
->>>>>>> e000ef7 (12_4 21:20 V2)
+            ch_repr = encoded.mean(dim=(2, 3))
+            ch_weights = self.v2_channel_pool(ch_repr).softmax(dim=1)
+            ch_pooled = (ch_weights * ch_repr).sum(dim=1)
+            ch_compact = self.v2_channel_proj(ch_repr).flatten(1)
+            return self.v2_classification_head(torch.cat((pooled, ch_pooled, ch_compact), dim=1))
         return self.classification_head(global_state)

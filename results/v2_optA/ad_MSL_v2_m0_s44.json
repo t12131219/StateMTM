@@ -1,0 +1,33 @@
+{
+  "config": {
+    "dataset": "MSL",
+    "model": "statemtm",
+    "win_size": 100,
+    "step": 100,
+    "train_step": 25,
+    "patch_size": 4,
+    "d_model": 64,
+    "depth": 2,
+    "pretrain_epochs": 15,
+    "ft_epochs": 10,
+    "batch_size": 64,
+    "seed": 44,
+    "lr": 0.001,
+    "device": "cuda",
+    "amp": true,
+    "anomaly_ratio": 1.0,
+    "out_json": "results/v2_optA/ad_MSL_v2_m0_s44.json",
+    "arch": "v2",
+    "ad_mask_ratio": 0.0
+  },
+  "best_pretrain_loss": 3.6225038070023827,
+  "threshold": 0.019123007133602994,
+  "num_test_timestamps": 73729,
+  "raw_precision": 0.261038961038961,
+  "raw_recall": 0.05176409992274015,
+  "raw_f1": 0.08639587362991619,
+  "pa_precision": 0.8495703899537344,
+  "pa_recall": 0.8275817666752511,
+  "pa_f1": 0.8384319352945013,
+  "roc_auc": 0.6127949574849844
+}

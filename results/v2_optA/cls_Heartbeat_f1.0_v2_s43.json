@@ -1,0 +1,54 @@
+{
+  "config": {
+    "dataset": "Heartbeat",
+    "pretrain_dataset": "Heartbeat",
+    "mode": "mode2",
+    "ablation": "full",
+    "label_fraction": 1.0,
+    "patch_size": 16,
+    "d_model": 64,
+    "depth": 2,
+    "pretrain_epochs": 40,
+    "lp_epochs": 10,
+    "ft_epochs": 25,
+    "batch_size": 16,
+    "seed": 43,
+    "lr": 0.001,
+    "device": "cuda",
+    "amp": true,
+    "out_json": "results/v2_optA/cls_Heartbeat_f1.0_v2_s43.json",
+    "arch": "v2",
+    "cosine_lr": true,
+    "patience": 7,
+    "encoder_lr_scale": 0.3
+  },
+  "best_pretrain_loss": 2.620010866838343,
+  "validation_source": "stratified_holdout",
+  "sample_counts": {
+    "train": 163,
+    "val": 41,
+    "test": 205,
+    "labeled_train": 163,
+    "pretrain": 204
+  },
+  "metrics": {
+    "train": {
+      "accuracy": 0.7116564512252808,
+      "precision": 0.5607594847679138,
+      "recall": 0.5089186429977417,
+      "f1": 0.45376113057136536
+    },
+    "val": {
+      "accuracy": 0.7804877758026123,
+      "precision": 0.884615421295166,
+      "recall": 0.5909091234207153,
+      "f1": 0.5886287689208984
+    },
+    "test": {
+      "accuracy": 0.70243901014328,
+      "precision": 0.35820895433425903,
+      "recall": 0.4864864945411682,
+      "f1": 0.41260746121406555
+    }
+  }
+}

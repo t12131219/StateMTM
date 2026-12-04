@@ -93,16 +93,11 @@ def classification_metrics(confusion: Tensor) -> dict[str, float]:
 @torch.inference_mode()
 def evaluate(model, batches: DataLoader, device: torch.device) -> dict[str, float]:
     model.eval()
-<<<<<<< HEAD
-    head = model.classification_head
-    num_classes = (head if isinstance(head, torch.nn.Linear) else head.output).out_features
-=======
     if getattr(model, "arch", "v1") == "v2":
         num_classes = model.v2_classification_head[-1].out_features
     else:
         head = model.classification_head
         num_classes = (head if isinstance(head, torch.nn.Linear) else head.output).out_features
->>>>>>> e000ef7 (12_4 21:20 V2)
     confusion = torch.zeros(num_classes * num_classes, dtype=torch.long)
     for samples, labels in batches:
         predicted = model.classify(samples.to(device)).argmax(dim=1).cpu()
@@ -121,11 +116,7 @@ def pretrain(model, batches, args, device, autocast, scaler):
             return None
 
     model.train()
-<<<<<<< HEAD
-    consistency = StateConsistencyLoss()
-=======
     consistency = StateConsistencyLoss(same_state_consistency=(getattr(args, "arch", "v1") == "v2"))
->>>>>>> e000ef7 (12_4 21:20 V2)
     weighting = AutomaticWeightedLoss().to(device) if reconstruct and contrast else None
     parameters = list(model.parameters())
     if weighting is not None:
@@ -169,15 +160,11 @@ def train_classifier(model, training, validation, args, device, autocast, scaler
             continue
         fine_tune = stage == "ft"
         model.requires_grad_(fine_tune)
-<<<<<<< HEAD
-        model.classification_head.requires_grad_(True)
-        optimizer = torch.optim.AdamW(
-            (parameter for parameter in model.parameters() if parameter.requires_grad), lr=args.lr,
-        )
-=======
         if getattr(model, "arch", "v1") == "v2":
             head_parameters = list(model.v2_classification_head.parameters())
             head_parameters += list(model.v2_classification_pool.parameters())
+            head_parameters += list(model.v2_channel_proj.parameters())
+            head_parameters += list(model.v2_channel_pool.parameters())
         else:
             head_parameters = list(model.classification_head.parameters())
         for parameter in head_parameters:
@@ -190,7 +177,6 @@ def train_classifier(model, training, validation, args, device, autocast, scaler
                 "lr": args.lr * getattr(args, "encoder_lr_scale", 1.0),
             })
         optimizer = torch.optim.AdamW(groups, lr=args.lr)
->>>>>>> e000ef7 (12_4 21:20 V2)
         scheduler = (
             torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=epochs)
             if getattr(args, "cosine_lr", False) else None
@@ -275,13 +261,10 @@ def main(argv=None):
     parser.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     parser.add_argument("--amp", action="store_true")
     parser.add_argument("--out_json", type=Path)
-<<<<<<< HEAD
-=======
     parser.add_argument("--arch", choices=("v1", "v2"), default="v1")
     parser.add_argument("--cosine_lr", action=argparse.BooleanOptionalAction, default=False)
     parser.add_argument("--patience", type=int, default=0)
     parser.add_argument("--encoder_lr_scale", type=float, default=1.0)
->>>>>>> e000ef7 (12_4 21:20 V2)
     args = parser.parse_args(argv)
     args.pretrain_dataset = args.pretrain_dataset or args.dataset
     if not 0 < args.label_fraction <= 1:
@@ -313,11 +296,7 @@ def main(argv=None):
         length, channels = samples.shape[1:]
         return StateMTM(
             channels, length, patch_size=args.patch_size, d_model=args.d_model,
-<<<<<<< HEAD
-            depth=args.depth, mode=args.mode, num_classes=num_classes,
-=======
             depth=args.depth, mode=args.mode, arch=args.arch, num_classes=num_classes,
->>>>>>> e000ef7 (12_4 21:20 V2)
             mask_ratio=0.4 if length > args.patch_size else 0.0,
             adaptive_topk=args.ablation != "no_topk",
             use_shared_private=args.ablation == "shared_private",

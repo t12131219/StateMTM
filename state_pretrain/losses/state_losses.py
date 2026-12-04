@@ -10,19 +10,12 @@ from ..models.state_mtm import StateMTMOutput
 class StateConsistencyLoss(nn.Module):
     """Match representations of the same example across views against batch negatives."""
 
-<<<<<<< HEAD
-    def __init__(self, temperature: float = 0.2):
-=======
     def __init__(self, temperature: float = 0.2, same_state_consistency: bool = False):
->>>>>>> e000ef7 (12_4 21:20 V2)
         super().__init__()
         if temperature <= 0:
             raise ValueError("Temperature must be positive.")
         self.temperature = temperature
-<<<<<<< HEAD
-=======
         self.same_state_consistency = same_state_consistency
->>>>>>> e000ef7 (12_4 21:20 V2)
 
     def _contrast(self, states: Tensor) -> Tensor:
         # Layout [batch, groups, views, embedding]. Use each ordered view pair.
@@ -37,9 +30,6 @@ class StateConsistencyLoss(nn.Module):
 
     def forward(self, first: StateMTMOutput, second: StateMTMOutput) -> Tensor:
         """Add local consistency across both masks and pooled global two-view consistency."""
-<<<<<<< HEAD
-        local = (self._contrast(first.local_states) + self._contrast(second.local_states)) / 2
-=======
         if self.same_state_consistency:
             local_views = torch.stack(
                 (first.local_states.flatten(1, 2), second.local_states.flatten(1, 2)), dim=2
@@ -47,7 +37,6 @@ class StateConsistencyLoss(nn.Module):
             local = self._contrast(local_views)
         else:
             local = (self._contrast(first.local_states) + self._contrast(second.local_states)) / 2
->>>>>>> e000ef7 (12_4 21:20 V2)
         global_views = torch.stack(
             (first.global_state.mean(dim=1), second.global_state.mean(dim=1)), dim=1
         )
