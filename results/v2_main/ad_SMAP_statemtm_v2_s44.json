@@ -1,0 +1,33 @@
+{
+  "config": {
+    "dataset": "SMAP",
+    "model": "statemtm",
+    "win_size": 100,
+    "step": 100,
+    "train_step": 50,
+    "patch_size": 4,
+    "d_model": 64,
+    "depth": 2,
+    "pretrain_epochs": 15,
+    "ft_epochs": 10,
+    "batch_size": 64,
+    "seed": 44,
+    "lr": 0.001,
+    "device": "cuda",
+    "amp": true,
+    "anomaly_ratio": 1.0,
+    "out_json": "results/v2_main/ad_SMAP_statemtm_v2_s44.json",
+    "arch": "v2",
+    "ad_mask_ratio": 0.25
+  },
+  "best_pretrain_loss": 3.8053350970783013,
+  "threshold": 0.05882697373628607,
+  "num_test_timestamps": 427617,
+  "raw_precision": 0.24477958236658934,
+  "raw_recall": 0.015430744478572473,
+  "raw_f1": 0.02903137039075399,
+  "pa_precision": 0.9282229388902671,
+  "pa_recall": 0.6156757349714788,
+  "pa_f1": 0.7403132728771641,
+  "roc_auc": 0.4372666907860704
+}

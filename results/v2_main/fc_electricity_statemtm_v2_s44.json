@@ -1,0 +1,73 @@
+{
+  "config": {
+    "dataset": "electricity",
+    "pretrain_dataset": "electricity",
+    "mode": "mode2",
+    "ablation": "full",
+    "context_len": 96,
+    "patch_size": 8,
+    "d_model": 64,
+    "depth": 2,
+    "pretrain_epochs": 15,
+    "lp_epochs": 2,
+    "ft_epochs": 15,
+    "batch_size": 32,
+    "seed": 44,
+    "horizons": "96,192",
+    "lr": 0.001,
+    "device": "cuda",
+    "amp": true,
+    "max_windows": null,
+    "stride": 4,
+    "out_json": "results/v2_main/fc_electricity_statemtm_v2_s44.json",
+    "arch": "v2",
+    "cosine_lr": true,
+    "patience": 5,
+    "encoder_lr_scale": 1.0
+  },
+  "best_pretrain_loss": 2.0619359573216895,
+  "horizons": {
+    "96": {
+      "train": {
+        "mse": 0.17721774420402525,
+        "mae": 0.26414574951874564
+      },
+      "val": {
+        "mse": 0.1600642147161866,
+        "mae": 0.24429651236114797
+      },
+      "test": {
+        "mse": 0.18742610356375472,
+        "mae": 0.27357283345843925
+      }
+    },
+    "192": {
+      "train": {
+        "mse": 0.17825294992755236,
+        "mae": 0.26677070043289
+      },
+      "val": {
+        "mse": 0.1639083521246348,
+        "mae": 0.2505611886652319
+      },
+      "test": {
+        "mse": 0.19291490847924364,
+        "mae": 0.28054131351925315
+      }
+    }
+  },
+  "average": {
+    "train": {
+      "mse": 0.1777353470657888,
+      "mae": 0.26545822497581784
+    },
+    "val": {
+      "mse": 0.16198628342041071,
+      "mae": 0.24742885051318994
+    },
+    "test": {
+      "mse": 0.19017050602149918,
+      "mae": 0.27705707348884623
+    }
+  }
+}

@@ -66,9 +66,23 @@ def train_forecaster(model, training, validation, a, device, autocast, scaler, h
     for stage, epochs in [('lp', a.lp_epochs), ('ft', a.ft_epochs)]:
         for param in model.parameters():
             param.requires_grad_(stage == 'ft')
+<<<<<<< HEAD
         for param in model.forecasting_head.parameters():
             param.requires_grad_(True)
         optimizer = torch.optim.AdamW((p for p in model.parameters() if p.requires_grad), lr=a.lr)
+=======
+        head_parameters = list(model.forecasting_head.parameters())
+        for parameter in head_parameters:
+            parameter.requires_grad_(True)
+        groups = [{"params": head_parameters}]
+        if stage == 'ft':
+            head_ids = {id(parameter) for parameter in head_parameters}
+            groups.append({
+                "params": [parameter for parameter in model.parameters() if id(parameter) not in head_ids],
+                "lr": a.lr * getattr(a, "encoder_lr_scale", 1.0),
+            })
+        optimizer = torch.optim.AdamW(groups, lr=a.lr)
+>>>>>>> e000ef7 (12_4 21:20 V2)
         scheduler = (
             torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=epochs)
             if epochs and getattr(a, 'cosine_lr', False) else None
@@ -126,6 +140,13 @@ def main():
     p.add_argument('--max_windows', type=int)
     p.add_argument('--stride', type=int, default=1)
     p.add_argument('--out_json', type=Path)
+<<<<<<< HEAD
+=======
+    p.add_argument("--arch", choices=("v1", "v2"), default="v1")
+    p.add_argument("--cosine_lr", action=argparse.BooleanOptionalAction, default=False)
+    p.add_argument("--patience", type=int, default=0)
+    p.add_argument("--encoder_lr_scale", type=float, default=1.0)
+>>>>>>> e000ef7 (12_4 21:20 V2)
     a = p.parse_args()
     a.pretrain_dataset = a.pretrain_dataset or a.dataset
     horizons = [int(h) for h in a.horizons.split(',')]
@@ -139,7 +160,11 @@ def main():
     def build_model(num_channels, horizon):
         return StateMTM(
             num_channels, a.context_len, patch_size=a.patch_size, d_model=a.d_model,
+<<<<<<< HEAD
             depth=a.depth, mode=a.mode, horizon=horizon, top_k=None,
+=======
+            depth=a.depth, mode=a.mode, arch=a.arch, horizon=horizon, top_k=None,
+>>>>>>> e000ef7 (12_4 21:20 V2)
             adaptive_topk=a.ablation != 'no_topk',
             use_shared_private=a.ablation == 'shared_private',
             use_lag_bias=a.ablation != 'no_lag_bias',
@@ -148,7 +173,11 @@ def main():
     predata = forecast_dataset(a, horizons, a.pretrain_dataset, 'train', min(horizons))
     preloader = forecast_loader(a, predata, True)
     pretrain_model = build_model(predata.num_channels, horizons[0])
+<<<<<<< HEAD
     consistency = StateConsistencyLoss()
+=======
+    consistency = StateConsistencyLoss(same_state_consistency=(a.arch == "v2"))
+>>>>>>> e000ef7 (12_4 21:20 V2)
     weighting = AutomaticWeightedLoss().to(device)
     optimizer = torch.optim.AdamW(list(pretrain_model.parameters()) + list(weighting.parameters()), lr=a.lr)
     scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=max(1, a.pretrain_epochs))

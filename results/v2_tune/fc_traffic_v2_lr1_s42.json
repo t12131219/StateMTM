@@ -1,0 +1,73 @@
+{
+  "config": {
+    "dataset": "traffic",
+    "pretrain_dataset": "traffic",
+    "mode": "mode2",
+    "ablation": "full",
+    "context_len": 96,
+    "patch_size": 8,
+    "d_model": 64,
+    "depth": 2,
+    "pretrain_epochs": 10,
+    "lp_epochs": 2,
+    "ft_epochs": 12,
+    "batch_size": 16,
+    "seed": 42,
+    "horizons": "96,192",
+    "lr": 0.001,
+    "device": "cuda",
+    "amp": true,
+    "max_windows": null,
+    "stride": 4,
+    "out_json": "results/v2_tune/fc_traffic_v2_lr1_s42.json",
+    "arch": "v2",
+    "cosine_lr": true,
+    "patience": 5,
+    "encoder_lr_scale": 1.0
+  },
+  "best_pretrain_loss": 2.0723554902702936,
+  "horizons": {
+    "96": {
+      "train": {
+        "mse": 0.273476997520312,
+        "mae": 0.26299065781069353
+      },
+      "val": {
+        "mse": 0.4178602533684623,
+        "mae": 0.2938578842268727
+      },
+      "test": {
+        "mse": 0.4871137275457361,
+        "mae": 0.3328438371530617
+      }
+    },
+    "192": {
+      "train": {
+        "mse": 0.2740504340263339,
+        "mae": 0.25789652213793407
+      },
+      "val": {
+        "mse": 0.40492740223445817,
+        "mae": 0.2802110524940141
+      },
+      "test": {
+        "mse": 0.48700822722444304,
+        "mae": 0.3250544507823929
+      }
+    }
+  },
+  "average": {
+    "train": {
+      "mse": 0.2737637157733229,
+      "mae": 0.2604435899743138
+    },
+    "val": {
+      "mse": 0.4113938278014602,
+      "mae": 0.28703446836044344
+    },
+    "test": {
+      "mse": 0.4870609773850896,
+      "mae": 0.32894914396772734
+    }
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "config": {
+    "dataset": "BasicMotions",
+    "pretrain_dataset": "BasicMotions",
+    "mode": "mode2",
+    "ablation": "full",
+    "label_fraction": 1.0,
+    "patch_size": 4,
+    "d_model": 64,
+    "depth": 2,
+    "pretrain_epochs": 40,
+    "lp_epochs": 10,
+    "ft_epochs": 25,
+    "batch_size": 16,
+    "seed": 42,
+    "lr": 0.001,
+    "device": "cuda",
+    "amp": true,
+    "out_json": "results/v2_stepA/cls_BasicMotions_f1.0_v2_s42.json",
+    "arch": "v2",
+    "cosine_lr": true,
+    "patience": 7,
+    "encoder_lr_scale": 0.3
+  },
+  "best_pretrain_loss": 3.54077262878418,
+  "validation_source": "stratified_holdout",
+  "sample_counts": {
+    "train": 32,
+    "val": 8,
+    "test": 40,
+    "labeled_train": 32,
+    "pretrain": 40
+  },
+  "metrics": {
+    "train": {
+      "accuracy": 0.75,
+      "precision": 0.8135683536529541,
+      "recall": 0.75,
+      "f1": 0.7132703065872192
+    },
+    "val": {
+      "accuracy": 0.875,
+      "precision": 0.9166666865348816,
+      "recall": 0.875,
+      "f1": 0.8666666746139526
+    },
+    "test": {
+      "accuracy": 0.7250000238418579,
+      "precision": 0.575630247592926,
+      "recall": 0.7250000238418579,
+      "f1": 0.6303606033325195
+    }
+  }
+}
