@@ -1,0 +1,102 @@
+{
+  "config": {
+    "task": "forecast",
+    "model": "shufflemtm",
+    "dataset": "exchange_rate",
+    "pretrain_dataset": "exchange_rate",
+    "stride": 1,
+    "patience": 5,
+    "cosine_lr": true,
+    "ts2vec_official": false,
+    "patch_size": 8,
+    "d_model": 64,
+    "depth": 2,
+    "n_heads": 4,
+    "seed": 43,
+    "encode_chunk_size": 4096,
+    "pretrain_epochs": 30,
+    "lp_epochs": 5,
+    "ft_epochs": 15,
+    "batch_size": 64,
+    "lr": 0.001,
+    "device": "cuda",
+    "amp": true,
+    "out_json": "results/fair_v2/fc_exchange_rate_shufflemtm_s43.json",
+    "horizons": "96,192,336,720",
+    "context_len": 96,
+    "max_windows": null
+  },
+  "best_pretrain_loss": 1.3555515253916384,
+  "horizons": {
+    "96": {
+      "train": {
+        "mse": 0.12026360941429932,
+        "mae": 0.22079801137248675
+      },
+      "val": {
+        "mse": 0.13635995828483,
+        "mae": 0.25668279234185276
+      },
+      "test": {
+        "mse": 0.08388817039466513,
+        "mae": 0.20332272691116815
+      }
+    },
+    "192": {
+      "train": {
+        "mse": 0.24409001679683692,
+        "mae": 0.3189779482070048
+      },
+      "val": {
+        "mse": 0.23089318320225102,
+        "mae": 0.34593656701101383
+      },
+      "test": {
+        "mse": 0.17779100087982003,
+        "mae": 0.30027426034773574
+      }
+    },
+    "336": {
+      "train": {
+        "mse": 0.4245519201798331,
+        "mae": 0.439787062139459
+      },
+      "val": {
+        "mse": 0.3814588102904506,
+        "mae": 0.44842535466196726
+      },
+      "test": {
+        "mse": 0.3339083746464909,
+        "mae": 0.4184804534881399
+      }
+    },
+    "720": {
+      "train": {
+        "mse": 0.7410273484440838,
+        "mae": 0.6219602250732326
+      },
+      "val": {
+        "mse": 1.1052236599392362,
+        "mae": 0.8163205973307291
+      },
+      "test": {
+        "mse": 0.9808838060379294,
+        "mae": 0.7427603766046534
+      }
+    }
+  },
+  "average": {
+    "train": {
+      "mse": 0.3824832237087633,
+      "mae": 0.4003808116980458
+    },
+    "val": {
+      "mse": 0.46348390292919195,
+      "mae": 0.46684132783639076
+    },
+    "test": {
+      "mse": 0.3941178379897264,
+      "mae": 0.41620945433792433
+    }
+  }
+}

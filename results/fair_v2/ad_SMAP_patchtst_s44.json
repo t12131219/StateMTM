@@ -1,0 +1,31 @@
+{
+  "config": {
+    "dataset": "SMAP",
+    "model": "patchtst",
+    "win_size": 100,
+    "step": 100,
+    "train_step": 50,
+    "patch_size": 4,
+    "d_model": 64,
+    "depth": 2,
+    "pretrain_epochs": 0,
+    "ft_epochs": 15,
+    "batch_size": 64,
+    "seed": 44,
+    "lr": 0.001,
+    "device": "cuda",
+    "amp": true,
+    "anomaly_ratio": 1.0,
+    "out_json": "results/fair_v2/ad_SMAP_patchtst_s44.json"
+  },
+  "best_pretrain_loss": null,
+  "threshold": 0.007724291989579742,
+  "num_test_timestamps": 427617,
+  "raw_precision": 0.11929356881039653,
+  "raw_recall": 0.00654526839256984,
+  "raw_f1": 0.01240965734786904,
+  "pa_precision": 0.9238152888273954,
+  "pa_recall": 0.5859477841158403,
+  "pa_f1": 0.7170761175996778,
+  "roc_auc": 0.4595282030226642
+}

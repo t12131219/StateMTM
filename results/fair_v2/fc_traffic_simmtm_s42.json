@@ -1,0 +1,74 @@
+{
+  "config": {
+    "task": "forecast",
+    "model": "simmtm",
+    "dataset": "traffic",
+    "pretrain_dataset": "traffic",
+    "stride": 4,
+    "patience": 4,
+    "cosine_lr": true,
+    "ts2vec_official": false,
+    "patch_size": 8,
+    "d_model": 64,
+    "depth": 2,
+    "n_heads": 4,
+    "seed": 42,
+    "encode_chunk_size": 4096,
+    "pretrain_epochs": 10,
+    "lp_epochs": 3,
+    "ft_epochs": 6,
+    "batch_size": 16,
+    "lr": 0.001,
+    "device": "cuda",
+    "amp": true,
+    "out_json": "results/fair_v2/fc_traffic_simmtm_s42.json",
+    "horizons": "96,192",
+    "context_len": 96,
+    "max_windows": null
+  },
+  "best_pretrain_loss": 1.745397829157684,
+  "horizons": {
+    "96": {
+      "train": {
+        "mse": 0.28822530463499146,
+        "mae": 0.2731743962704868
+      },
+      "val": {
+        "mse": 0.42912953565276185,
+        "mae": 0.2979879713168218
+      },
+      "test": {
+        "mse": 0.5086555886463501,
+        "mae": 0.33900583039001386
+      }
+    },
+    "192": {
+      "train": {
+        "mse": 0.2840943450898261,
+        "mae": 0.2652661092071052
+      },
+      "val": {
+        "mse": 0.4127960079823756,
+        "mae": 0.28403322331057157
+      },
+      "test": {
+        "mse": 0.5024794845347166,
+        "mae": 0.3303748468897341
+      }
+    }
+  },
+  "average": {
+    "train": {
+      "mse": 0.28615982486240876,
+      "mae": 0.269220252738796
+    },
+    "val": {
+      "mse": 0.4209627718175687,
+      "mae": 0.2910105973136967
+    },
+    "test": {
+      "mse": 0.5055675365905333,
+      "mae": 0.33469033863987396
+    }
+  }
+}

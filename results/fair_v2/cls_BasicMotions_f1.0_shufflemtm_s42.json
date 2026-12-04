@@ -1,0 +1,56 @@
+{
+  "config": {
+    "task": "classify",
+    "model": "shufflemtm",
+    "dataset": "BasicMotions",
+    "pretrain_dataset": "BasicMotions",
+    "stride": 1,
+    "patience": 7,
+    "cosine_lr": true,
+    "ts2vec_official": false,
+    "patch_size": 4,
+    "d_model": 64,
+    "depth": 2,
+    "n_heads": 4,
+    "seed": 42,
+    "encode_chunk_size": 4096,
+    "pretrain_epochs": 40,
+    "lp_epochs": 10,
+    "ft_epochs": 25,
+    "batch_size": 16,
+    "lr": 0.001,
+    "device": "cuda",
+    "amp": true,
+    "out_json": "results/fair_v2/cls_BasicMotions_f1.0_shufflemtm_s42.json",
+    "label_fraction": 1.0
+  },
+  "best_pretrain_loss": 0.45230536460876464,
+  "validation_source": "stratified_holdout",
+  "sample_counts": {
+    "train": 32,
+    "val": 8,
+    "test": 40,
+    "labeled_train": 32,
+    "pretrain": 40
+  },
+  "metrics": {
+    "train": {
+      "accuracy": 0.96875,
+      "precision": 0.9722222089767456,
+      "recall": 0.96875,
+      "f1": 0.9686274528503418
+    },
+    "val": {
+      "accuracy": 0.875,
+      "precision": 0.9166666865348816,
+      "recall": 0.875,
+      "f1": 0.8666666746139526
+    },
+    "test": {
+      "accuracy": 0.75,
+      "precision": 0.800000011920929,
+      "recall": 0.75,
+      "f1": 0.7492521405220032
+    }
+  }
+}

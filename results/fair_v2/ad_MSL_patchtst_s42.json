@@ -1,0 +1,31 @@
+{
+  "config": {
+    "dataset": "MSL",
+    "model": "patchtst",
+    "win_size": 100,
+    "step": 100,
+    "train_step": 25,
+    "patch_size": 4,
+    "d_model": 64,
+    "depth": 2,
+    "pretrain_epochs": 0,
+    "ft_epochs": 15,
+    "batch_size": 64,
+    "seed": 42,
+    "lr": 0.001,
+    "device": "cuda",
+    "amp": true,
+    "anomaly_ratio": 1.0,
+    "out_json": "results/fair_v2/ad_MSL_patchtst_s42.json"
+  },
+  "best_pretrain_loss": null,
+  "threshold": 0.004148824028670787,
+  "num_test_timestamps": 73729,
+  "raw_precision": 0.24472573839662448,
+  "raw_recall": 0.037342261138295134,
+  "raw_f1": 0.06479722935984807,
+  "pa_precision": 0.8863924854023864,
+  "pa_recall": 0.8991758949266031,
+  "pa_f1": 0.8927384300690361,
+  "roc_auc": 0.62983826740382
+}

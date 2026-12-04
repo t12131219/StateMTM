@@ -1,0 +1,31 @@
+{
+  "config": {
+    "dataset": "PSM",
+    "model": "patchtst",
+    "win_size": 100,
+    "step": 100,
+    "train_step": 50,
+    "patch_size": 4,
+    "d_model": 64,
+    "depth": 2,
+    "pretrain_epochs": 0,
+    "ft_epochs": 15,
+    "batch_size": 64,
+    "seed": 43,
+    "lr": 0.001,
+    "device": "cuda",
+    "amp": true,
+    "anomaly_ratio": 1.0,
+    "out_json": "results/fair_v2/ad_PSM_patchtst_s43.json"
+  },
+  "best_pretrain_loss": null,
+  "threshold": 0.0004887872259132568,
+  "num_test_timestamps": 87841,
+  "raw_precision": 0.49875,
+  "raw_recall": 0.01636520241171404,
+  "raw_f1": 0.03169056034311584,
+  "pa_precision": 0.982667704011065,
+  "pa_recall": 0.9324884131085681,
+  "pa_f1": 0.9569206810194246,
+  "roc_auc": 0.5869350704922524
+}

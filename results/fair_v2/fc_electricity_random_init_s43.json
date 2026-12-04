@@ -1,0 +1,74 @@
+{
+  "config": {
+    "task": "forecast",
+    "model": "random_init",
+    "dataset": "electricity",
+    "pretrain_dataset": "electricity",
+    "stride": 4,
+    "patience": 4,
+    "cosine_lr": true,
+    "ts2vec_official": false,
+    "patch_size": 8,
+    "d_model": 64,
+    "depth": 2,
+    "n_heads": 4,
+    "seed": 43,
+    "encode_chunk_size": 4096,
+    "pretrain_epochs": 0,
+    "lp_epochs": 0,
+    "ft_epochs": 15,
+    "batch_size": 32,
+    "lr": 0.001,
+    "device": "cuda",
+    "amp": true,
+    "out_json": "results/fair_v2/fc_electricity_random_init_s43.json",
+    "horizons": "96,192",
+    "context_len": 96,
+    "max_windows": null
+  },
+  "best_pretrain_loss": null,
+  "horizons": {
+    "96": {
+      "train": {
+        "mse": 0.1898046340068679,
+        "mae": 0.2712296182152092
+      },
+      "val": {
+        "mse": 0.1677905388041742,
+        "mae": 0.24787296606181475
+      },
+      "test": {
+        "mse": 0.1903842136605562,
+        "mae": 0.27177722735015725
+      }
+    },
+    "192": {
+      "train": {
+        "mse": 0.19128169348211582,
+        "mae": 0.2739392824125748
+      },
+      "val": {
+        "mse": 0.1670377414649405,
+        "mae": 0.248707459027033
+      },
+      "test": {
+        "mse": 0.19249619232404364,
+        "mae": 0.2749105275965351
+      }
+    }
+  },
+  "average": {
+    "train": {
+      "mse": 0.19054316374449187,
+      "mae": 0.272584450313892
+    },
+    "val": {
+      "mse": 0.16741414013455735,
+      "mae": 0.24829021254442388
+    },
+    "test": {
+      "mse": 0.1914402029922999,
+      "mae": 0.2733438774733462
+    }
+  }
+}

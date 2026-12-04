@@ -1,0 +1,31 @@
+{
+  "config": {
+    "dataset": "PSM",
+    "model": "simmtm",
+    "win_size": 100,
+    "step": 100,
+    "train_step": 50,
+    "patch_size": 4,
+    "d_model": 64,
+    "depth": 2,
+    "pretrain_epochs": 15,
+    "ft_epochs": 10,
+    "batch_size": 64,
+    "seed": 44,
+    "lr": 0.001,
+    "device": "cuda",
+    "amp": true,
+    "anomaly_ratio": 1.0,
+    "out_json": "results/fair_v2/ad_PSM_simmtm_s44.json"
+  },
+  "best_pretrain_loss": 3.004714176131897,
+  "threshold": 0.005083855986595175,
+  "num_test_timestamps": 87841,
+  "raw_precision": 0.5241935483870968,
+  "raw_recall": 0.015996062507690416,
+  "raw_f1": 0.031044776119402984,
+  "pa_precision": 0.9836406488285041,
+  "pa_recall": 0.873015873015873,
+  "pa_f1": 0.9250325945241199,
+  "roc_auc": 0.5774760068434043
+}

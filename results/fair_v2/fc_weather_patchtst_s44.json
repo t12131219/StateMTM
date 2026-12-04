@@ -1,0 +1,102 @@
+{
+  "config": {
+    "task": "forecast",
+    "model": "patchtst",
+    "dataset": "weather",
+    "pretrain_dataset": "weather",
+    "stride": 4,
+    "patience": 5,
+    "cosine_lr": true,
+    "ts2vec_official": false,
+    "patch_size": 8,
+    "d_model": 64,
+    "depth": 2,
+    "n_heads": 4,
+    "seed": 44,
+    "encode_chunk_size": 4096,
+    "pretrain_epochs": 0,
+    "lp_epochs": 0,
+    "ft_epochs": 25,
+    "batch_size": 64,
+    "lr": 0.001,
+    "device": "cuda",
+    "amp": true,
+    "out_json": "results/fair_v2/fc_weather_patchtst_s44.json",
+    "horizons": "96,192,336,720",
+    "context_len": 96,
+    "max_windows": null
+  },
+  "best_pretrain_loss": null,
+  "horizons": {
+    "96": {
+      "train": {
+        "mse": 0.42443703778585457,
+        "mae": 0.3077991659618058
+      },
+      "val": {
+        "mse": 0.4277130546784138,
+        "mae": 0.2877238417674303
+      },
+      "test": {
+        "mse": 0.17323059035296828,
+        "mae": 0.21678219519850955
+      }
+    },
+    "192": {
+      "train": {
+        "mse": 0.508719130684883,
+        "mae": 0.36615164027601593
+      },
+      "val": {
+        "mse": 0.5054308465653219,
+        "mae": 0.3381622219097613
+      },
+      "test": {
+        "mse": 0.22486279898152373,
+        "mae": 0.2617814802029092
+      }
+    },
+    "336": {
+      "train": {
+        "mse": 0.5750767890009878,
+        "mae": 0.4073276888700469
+      },
+      "val": {
+        "mse": 0.5952520318645844,
+        "mae": 0.3927518696227816
+      },
+      "test": {
+        "mse": 0.2766376958209853,
+        "mae": 0.29671276368763283
+      }
+    },
+    "720": {
+      "train": {
+        "mse": 0.6535271378126684,
+        "mae": 0.4595074991615461
+      },
+      "val": {
+        "mse": 0.7281393259315052,
+        "mae": 0.4755722218008713
+      },
+      "test": {
+        "mse": 0.35361095652195573,
+        "mae": 0.3504489594744487
+      }
+    }
+  },
+  "average": {
+    "train": {
+      "mse": 0.5404400238210985,
+      "mae": 0.38519649856735366
+    },
+    "val": {
+      "mse": 0.5641338147599564,
+      "mae": 0.3735525387752111
+    },
+    "test": {
+      "mse": 0.25708551041935823,
+      "mae": 0.2814313496408751
+    }
+  }
+}

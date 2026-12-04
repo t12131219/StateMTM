@@ -1,0 +1,31 @@
+{
+  "config": {
+    "dataset": "SWaT",
+    "model": "statemtm",
+    "win_size": 100,
+    "step": 100,
+    "train_step": 100,
+    "patch_size": 4,
+    "d_model": 64,
+    "depth": 2,
+    "pretrain_epochs": 15,
+    "ft_epochs": 10,
+    "batch_size": 64,
+    "seed": 42,
+    "lr": 0.001,
+    "device": "cuda",
+    "amp": true,
+    "anomaly_ratio": 1.0,
+    "out_json": "results/fair_v2/ad_SWaT_statemtm_s42.json"
+  },
+  "best_pretrain_loss": 2.6864356853986027,
+  "threshold": 2.6062970256805422,
+  "num_test_timestamps": 449919,
+  "raw_precision": 0.15196673020273782,
+  "raw_recall": 0.016056095640870727,
+  "raw_f1": 0.02904358193138164,
+  "pa_precision": 0.9005001423169194,
+  "pa_recall": 0.8108969077827209,
+  "pa_f1": 0.8533528567437648,
+  "roc_auc": 0.23559576075958924
+}

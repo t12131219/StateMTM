@@ -1,0 +1,31 @@
+{
+  "config": {
+    "dataset": "PSM",
+    "model": "random_init",
+    "win_size": 100,
+    "step": 100,
+    "train_step": 50,
+    "patch_size": 4,
+    "d_model": 64,
+    "depth": 2,
+    "pretrain_epochs": 0,
+    "ft_epochs": 15,
+    "batch_size": 64,
+    "seed": 42,
+    "lr": 0.001,
+    "device": "cuda",
+    "amp": true,
+    "anomaly_ratio": 1.0,
+    "out_json": "results/fair_v2/ad_PSM_random_init_s42.json"
+  },
+  "best_pretrain_loss": null,
+  "threshold": 0.6219535350799638,
+  "num_test_timestamps": 87841,
+  "raw_precision": 0.6909340659340659,
+  "raw_recall": 0.020630819080431483,
+  "raw_f1": 0.040065315225616314,
+  "pa_precision": 0.9902169659550415,
+  "pa_recall": 0.9340880193593372,
+  "pa_f1": 0.9613338961587168,
+  "roc_auc": 0.5845889887571518
+}

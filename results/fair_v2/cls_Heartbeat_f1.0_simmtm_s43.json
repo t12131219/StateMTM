@@ -1,0 +1,56 @@
+{
+  "config": {
+    "task": "classify",
+    "model": "simmtm",
+    "dataset": "Heartbeat",
+    "pretrain_dataset": "Heartbeat",
+    "stride": 1,
+    "patience": 7,
+    "cosine_lr": true,
+    "ts2vec_official": false,
+    "patch_size": 16,
+    "d_model": 64,
+    "depth": 2,
+    "n_heads": 4,
+    "seed": 43,
+    "encode_chunk_size": 4096,
+    "pretrain_epochs": 40,
+    "lp_epochs": 10,
+    "ft_epochs": 25,
+    "batch_size": 16,
+    "lr": 0.001,
+    "device": "cuda",
+    "amp": true,
+    "out_json": "results/fair_v2/cls_Heartbeat_f1.0_simmtm_s43.json",
+    "label_fraction": 1.0
+  },
+  "best_pretrain_loss": 1.890545178862179,
+  "validation_source": "stratified_holdout",
+  "sample_counts": {
+    "train": 163,
+    "val": 41,
+    "test": 205,
+    "labeled_train": 163,
+    "pretrain": 204
+  },
+  "metrics": {
+    "train": {
+      "accuracy": 0.9754601120948792,
+      "precision": 0.9760313034057617,
+      "recall": 0.9631178379058838,
+      "f1": 0.9693031907081604
+    },
+    "val": {
+      "accuracy": 0.707317054271698,
+      "precision": 0.6272727251052856,
+      "recall": 0.6272727251052856,
+      "f1": 0.6272727251052856
+    },
+    "test": {
+      "accuracy": 0.6195122003555298,
+      "precision": 0.5399060845375061,
+      "recall": 0.5423186421394348,
+      "f1": 0.5405172109603882
+    }
+  }
+}

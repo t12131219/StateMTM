@@ -1,0 +1,102 @@
+{
+  "config": {
+    "task": "forecast",
+    "model": "random_init",
+    "dataset": "weather",
+    "pretrain_dataset": "weather",
+    "stride": 4,
+    "patience": 5,
+    "cosine_lr": true,
+    "ts2vec_official": false,
+    "patch_size": 8,
+    "d_model": 64,
+    "depth": 2,
+    "n_heads": 4,
+    "seed": 44,
+    "encode_chunk_size": 4096,
+    "pretrain_epochs": 0,
+    "lp_epochs": 0,
+    "ft_epochs": 25,
+    "batch_size": 64,
+    "lr": 0.001,
+    "device": "cuda",
+    "amp": true,
+    "out_json": "results/fair_v2/fc_weather_random_init_s44.json",
+    "horizons": "96,192,336,720",
+    "context_len": 96,
+    "max_windows": null
+  },
+  "best_pretrain_loss": null,
+  "horizons": {
+    "96": {
+      "train": {
+        "mse": 0.45556602343514124,
+        "mae": 0.3225662219459247
+      },
+      "val": {
+        "mse": 0.44089768481018854,
+        "mae": 0.2955712515678283
+      },
+      "test": {
+        "mse": 0.17995307299423097,
+        "mae": 0.2194610234438618
+      }
+    },
+    "192": {
+      "train": {
+        "mse": 0.502799089894827,
+        "mae": 0.3607987934383538
+      },
+      "val": {
+        "mse": 0.5052384244816077,
+        "mae": 0.33477109306649167
+      },
+      "test": {
+        "mse": 0.22421768745131682,
+        "mae": 0.2583043605761113
+      }
+    },
+    "336": {
+      "train": {
+        "mse": 0.5882726032852886,
+        "mae": 0.4157957162465395
+      },
+      "val": {
+        "mse": 0.5978241404769887,
+        "mae": 0.3959890821441607
+      },
+      "test": {
+        "mse": 0.28111458585319904,
+        "mae": 0.2992115276865628
+      }
+    },
+    "720": {
+      "train": {
+        "mse": 0.6660050084190086,
+        "mae": 0.4582204003497268
+      },
+      "val": {
+        "mse": 0.7248362379667987,
+        "mae": 0.47122794482162617
+      },
+      "test": {
+        "mse": 0.35554538229317467,
+        "mae": 0.3462177444720197
+      }
+    }
+  },
+  "average": {
+    "train": {
+      "mse": 0.5531606812585663,
+      "mae": 0.3893452829951362
+    },
+    "val": {
+      "mse": 0.5671991219338959,
+      "mae": 0.3743898429000267
+    },
+    "test": {
+      "mse": 0.2602076821479804,
+      "mae": 0.2807986640446389
+    }
+  }
+}

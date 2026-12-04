@@ -1,0 +1,31 @@
+{
+  "config": {
+    "dataset": "SWaT",
+    "model": "shufflemtm",
+    "win_size": 100,
+    "step": 100,
+    "train_step": 100,
+    "patch_size": 4,
+    "d_model": 64,
+    "depth": 2,
+    "pretrain_epochs": 15,
+    "ft_epochs": 10,
+    "batch_size": 64,
+    "seed": 42,
+    "lr": 0.001,
+    "device": "cuda",
+    "amp": true,
+    "anomaly_ratio": 1.0,
+    "out_json": "results/fair_v2/ad_SWaT_shufflemtm_s42.json"
+  },
+  "best_pretrain_loss": 45.508365857866075,
+  "threshold": 0.00015231750148814247,
+  "num_test_timestamps": 449919,
+  "raw_precision": 0.11235555555555556,
+  "raw_recall": 0.011570641328426796,
+  "raw_f1": 0.020980646017992897,
+  "pa_precision": 0.9120749467307658,
+  "pa_recall": 0.9482433496274326,
+  "pa_f1": 0.9298075542151372,
+  "roc_auc": 0.2376039265561105
+}

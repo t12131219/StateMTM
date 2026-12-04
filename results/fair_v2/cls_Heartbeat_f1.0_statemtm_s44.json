@@ -1,0 +1,50 @@
+{
+  "config": {
+    "dataset": "Heartbeat",
+    "pretrain_dataset": "Heartbeat",
+    "mode": "mode2",
+    "ablation": "shared_private",
+    "label_fraction": 1.0,
+    "patch_size": 16,
+    "d_model": 64,
+    "depth": 2,
+    "pretrain_epochs": 40,
+    "lp_epochs": 10,
+    "ft_epochs": 25,
+    "batch_size": 16,
+    "seed": 44,
+    "lr": 0.001,
+    "device": "cuda",
+    "amp": true,
+    "out_json": "results/fair_v2/cls_Heartbeat_f1.0_statemtm_s44.json"
+  },
+  "best_pretrain_loss": 2.8261635817733466,
+  "validation_source": "stratified_holdout",
+  "sample_counts": {
+    "train": 163,
+    "val": 41,
+    "test": 205,
+    "labeled_train": 163,
+    "pretrain": 204
+  },
+  "metrics": {
+    "train": {
+      "accuracy": 0.7300613522529602,
+      "precision": 0.6581975221633911,
+      "recall": 0.5613154768943787,
+      "f1": 0.5506265759468079
+    },
+    "val": {
+      "accuracy": 0.7560975551605225,
+      "precision": 0.6888889074325562,
+      "recall": 0.6030303239822388,
+      "f1": 0.6117424368858337
+    },
+    "test": {
+      "accuracy": 0.7414634227752686,
+      "precision": 0.6752359867095947,
+      "recall": 0.5836296677589417,
+      "f1": 0.5844965577125549
+    }
+  }
+}

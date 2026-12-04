@@ -1,0 +1,56 @@
+{
+  "config": {
+    "task": "classify",
+    "model": "patchtst",
+    "dataset": "NATOPS",
+    "pretrain_dataset": "NATOPS",
+    "stride": 1,
+    "patience": 7,
+    "cosine_lr": true,
+    "ts2vec_official": false,
+    "patch_size": 4,
+    "d_model": 64,
+    "depth": 2,
+    "n_heads": 4,
+    "seed": 44,
+    "encode_chunk_size": 4096,
+    "pretrain_epochs": 0,
+    "lp_epochs": 0,
+    "ft_epochs": 35,
+    "batch_size": 16,
+    "lr": 0.001,
+    "device": "cuda",
+    "amp": true,
+    "out_json": "results/fair_v2/cls_NATOPS_f0.2_patchtst_s44.json",
+    "label_fraction": 0.2
+  },
+  "best_pretrain_loss": null,
+  "validation_source": "stratified_holdout",
+  "sample_counts": {
+    "train": 144,
+    "val": 36,
+    "test": 180,
+    "labeled_train": 29,
+    "pretrain": 0
+  },
+  "metrics": {
+    "train": {
+      "accuracy": 0.5416666865348816,
+      "precision": 0.674388587474823,
+      "recall": 0.5416666865348816,
+      "f1": 0.4932915270328522
+    },
+    "val": {
+      "accuracy": 0.5833333134651184,
+      "precision": 0.555555522441864,
+      "recall": 0.5833333134651184,
+      "f1": 0.5351852178573608
+    },
+    "test": {
+      "accuracy": 0.5,
+      "precision": 0.5652187466621399,
+      "recall": 0.5,
+      "f1": 0.4370514154434204
+    }
+  }
+}

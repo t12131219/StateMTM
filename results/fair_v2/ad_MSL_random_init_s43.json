@@ -1,0 +1,31 @@
+{
+  "config": {
+    "dataset": "MSL",
+    "model": "random_init",
+    "win_size": 100,
+    "step": 100,
+    "train_step": 25,
+    "patch_size": 4,
+    "d_model": 64,
+    "depth": 2,
+    "pretrain_epochs": 0,
+    "ft_epochs": 15,
+    "batch_size": 64,
+    "seed": 43,
+    "lr": 0.001,
+    "device": "cuda",
+    "amp": true,
+    "anomaly_ratio": 1.0,
+    "out_json": "results/fair_v2/ad_MSL_random_init_s43.json"
+  },
+  "best_pretrain_loss": null,
+  "threshold": 4.502533855438226,
+  "num_test_timestamps": 73729,
+  "raw_precision": 0.24012158054711247,
+  "raw_recall": 0.04069018799896987,
+  "raw_f1": 0.06958819643250386,
+  "pa_precision": 0.8696219035202086,
+  "pa_recall": 0.8588720061807881,
+  "pa_f1": 0.8642135268204199,
+  "roc_auc": 0.6346745265840567
+}

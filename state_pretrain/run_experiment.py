@@ -38,7 +38,10 @@ def forecast_dataset(a, horizons, name, split, horizon):
 
 
 def forecast_loader(a, ds, shuffle=False):
-    """Apply the same uniformly spaced window cap to each split."""
+    """Apply a fixed stride and an optional uniform window cap to each split."""
+    stride = getattr(a, 'stride', 1)
+    if stride > 1:
+        ds = Subset(ds, range(0, len(ds), stride))
     if a.max_windows is not None and len(ds) > a.max_windows:
         ds = Subset(ds, torch.linspace(0, len(ds) - 1, a.max_windows).long().tolist())
     return DataLoader(ds, batch_size=a.batch_size, shuffle=shuffle)
@@ -66,6 +69,11 @@ def train_forecaster(model, training, validation, a, device, autocast, scaler, h
         for param in model.forecasting_head.parameters():
             param.requires_grad_(True)
         optimizer = torch.optim.AdamW((p for p in model.parameters() if p.requires_grad), lr=a.lr)
+        scheduler = (
+            torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=epochs)
+            if epochs and getattr(a, 'cosine_lr', False) else None
+        )
+        stage_best, stalled = float('inf'), 0
         for epoch in range(epochs):
             model.train(stage == 'ft')
             for x, y in training:
@@ -75,10 +83,18 @@ def train_forecaster(model, training, validation, a, device, autocast, scaler, h
                 scaler.scale(loss).backward()
                 scaler.step(optimizer)
                 scaler.update()
+            if scheduler is not None:
+                scheduler.step()
             val = evaluate_forecast(model, validation, device)['mse']
             if val < best_val:
                 best_val, best = val, copy.deepcopy(model.state_dict())
             print(f'horizon {h} {stage} {epoch + 1}: val_mse={val:.6f}', flush=True)
+            if val < stage_best:
+                stage_best, stalled = val, 0
+            else:
+                stalled += 1
+                if getattr(a, 'patience', 0) and stalled >= a.patience:
+                    break
     model.load_state_dict(best)
 
 
@@ -108,12 +124,13 @@ def main():
     p.add_argument('--device', default='cuda' if torch.cuda.is_available() else 'cpu')
     p.add_argument('--amp', action='store_true')
     p.add_argument('--max_windows', type=int)
+    p.add_argument('--stride', type=int, default=1)
     p.add_argument('--out_json', type=Path)
     a = p.parse_args()
     a.pretrain_dataset = a.pretrain_dataset or a.dataset
     horizons = [int(h) for h in a.horizons.split(',')]
-    if any(h < 1 for h in horizons) or min(a.pretrain_epochs, a.lp_epochs, a.ft_epochs) < 0 or a.batch_size < 1 or (a.max_windows is not None and a.max_windows < 1):
-        p.error('Horizons, batch size and window cap must be positive; epochs must be nonnegative.')
+    if any(h < 1 for h in horizons) or min(a.pretrain_epochs, a.lp_epochs, a.ft_epochs) < 0 or min(a.batch_size, a.stride) < 1 or (a.max_windows is not None and a.max_windows < 1):
+        p.error('Horizons, batch size, stride and window cap must be positive; epochs must be nonnegative.')
     torch.manual_seed(a.seed)
     if a.device == 'cpu':
         torch.set_num_threads(2)

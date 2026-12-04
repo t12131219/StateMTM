@@ -42,6 +42,14 @@ class PatchTSTBaseline(nn.Module):
         self.classification_head = (
             nn.Linear(num_channels * d_model, num_classes) if num_classes is not None else None
         )
+        self.reconstruction_head = nn.Linear(d_model, patch_size)
+        positions = torch.arange(self.num_patches)[:, None] * self.stride + torch.arange(patch_size)
+        self.register_buffer("_patch_positions", positions.flatten(), persistent=False)
+        self.register_buffer(
+            "_patch_coverage",
+            torch.bincount(positions.flatten(), minlength=context_length + self.padding),
+            persistent=False,
+        )
 
     def _patch_stride(self, patch_size: int) -> int:
         return max(1, patch_size // 2)
@@ -90,6 +98,21 @@ class PatchTSTBaseline(nn.Module):
         encoded = self._encode(self._patches(normalized))
         return self.classification_head(encoded.mean(dim=2).flatten(1))
 
+    def _reconstruct_patches(self, patches: Tensor) -> Tensor:
+        return self.reconstruction_head(self._encode(patches))
+
+    def reconstruct(self, x: Tensor) -> Tensor:
+        """Decode patches, average their overlaps, and restore input units."""
+        self._check_input(x)
+        normalized, stats = self.normalization(x)
+        patches = self._reconstruct_patches(self._patches(normalized))
+        values = patches.flatten(2).to(normalized.dtype)
+        positions = self._patch_positions.expand_as(values)
+        series = values.new_zeros((*values.shape[:2], self.context_length + self.padding))
+        series.scatter_add_(2, positions, values)
+        series = series[..., :self.context_length] / self._patch_coverage[:self.context_length]
+        return self.normalization.denormalize(series.transpose(1, 2), stats)
+
 
 class ShuffleMTMBaseline(PatchTSTBaseline):
     """Reconstruct the original series from masked and channel-shuffled views."""
@@ -110,7 +133,6 @@ class ShuffleMTMBaseline(PatchTSTBaseline):
         self.decoder = nn.TransformerDecoderLayer(
             d_model, n_heads, 4 * d_model, dropout=0.0, activation="gelu", batch_first=True,
         )
-        self.reconstruction_head = nn.Linear(d_model, patch_size)
 
     def _patch_stride(self, patch_size: int) -> int:
         return patch_size
@@ -127,6 +149,15 @@ class ShuffleMTMBaseline(PatchTSTBaseline):
     def _reconstruct_chunk(self, original: Tensor, mixed: Tensor) -> Tensor:
         decoded = self.decoder(self._encode_chunk(original), self._encode_chunk(mixed))
         return self.reconstruction_head(decoded)
+
+    def _reconstruct_patches(self, patches: Tensor) -> Tensor:
+        flat = patches.flatten(0, 1)
+        return torch.cat([
+            checkpoint(self._reconstruct_chunk, chunk, chunk, use_reentrant=False)
+            if len(flat) > self.encode_chunk_size and torch.is_grad_enabled()
+            else self._reconstruct_chunk(chunk, chunk)
+            for chunk in flat.split(self.encode_chunk_size)
+        ]).unflatten(0, patches.shape[:2])
 
     def pretrain_loss(self, x: Tensor) -> Tensor:
         """Fuse the two masked views by cross-attention and reconstruct normalized patches."""
@@ -153,6 +184,111 @@ class ShuffleMTMBaseline(PatchTSTBaseline):
             )
             loss = loss + F.mse_loss(prediction.float(), target.float(), reduction="sum")
         return loss / targets.numel()
+
+
+class SimMTMBaseline(PatchTSTBaseline):
+    """Recover a clean series by combining encoded neighbors in the view batch."""
+
+    def _patch_stride(self, patch_size: int) -> int:
+        return patch_size
+
+    def pretrain_loss(self, x: Tensor) -> Tensor:
+        self._check_input(x)
+        normalized, _ = self.normalization(x)
+        targets = self._patches(normalized)
+        batch = len(x)
+        hidden_count = max(1, int(0.5 * self.num_patches))
+        order = torch.rand(3, *targets.shape[:-1], device=x.device).argsort(dim=-1)
+        hidden = order < hidden_count
+        masked = targets.unsqueeze(0).masked_fill(hidden.unsqueeze(-1), 0)
+        views = torch.cat((targets, masked.flatten(0, 1)))
+        tokens = self._encode(views)
+        # Compare whole-series embeddings, then mix aligned patch representations.
+        pooled = F.normalize(tokens.float().mean(dim=(1, 2)), dim=-1)
+        logits = (pooled @ pooled.T).float() / 0.2
+        self_pair = torch.eye(len(views), device=x.device, dtype=torch.bool)
+        ids = torch.arange(batch, device=x.device).repeat(4)
+        positive = (ids[:, None] == ids[None, :]) & ~self_pair
+        logits = logits.masked_fill(self_pair, -torch.inf)
+        log_weights = logits.log_softmax(dim=-1)
+        alignment = -log_weights.masked_fill(~positive, 0).sum(dim=-1).mean() / 3
+        combined = log_weights[:batch].exp().to(tokens.dtype) @ tokens.flatten(1)
+        reconstructed = self.reconstruction_head(combined.reshape_as(tokens[:batch]))
+        return F.mse_loss(reconstructed.float(), targets.float()) + alignment
+
+
+class _Inception2D(nn.Module):
+    def __init__(self, in_channels: int, out_channels: int):
+        super().__init__()
+        self.branches = nn.ModuleList(
+            nn.Conv2d(in_channels, out_channels, kernel, padding=kernel // 2)
+            for kernel in (1, 3, 5, 7, 9, 11)
+        )
+
+    def forward(self, x: Tensor) -> Tensor:
+        return torch.stack([branch(x) for branch in self.branches]).mean(dim=0)
+
+
+class _TimesBlock(nn.Module):
+    def __init__(self, d_model: int, top_k: int):
+        super().__init__()
+        self.top_k = top_k
+        self.convolutions = nn.Sequential(
+            _Inception2D(d_model, 2 * d_model), nn.GELU(), _Inception2D(2 * d_model, d_model),
+        )
+
+    def forward(self, x: Tensor) -> Tensor:
+        batch, length, width = x.shape
+        spectrum = torch.fft.rfft(x.float(), dim=1).abs().mean(dim=-1)
+        amplitudes = spectrum[:, 1:]
+        if length == 1:
+            return x + self.convolutions(x.transpose(1, 2).unsqueeze(-1)).squeeze(-1).transpose(1, 2)
+        bins = amplitudes.mean(dim=0).topk(min(self.top_k, amplitudes.size(1))).indices
+        weights = amplitudes[:, bins].softmax(dim=1).to(x.dtype)
+        result = x
+        for index, frequency in enumerate((bins + 1).tolist()):
+            period = length // frequency
+            folded = F.pad(x, (0, 0, 0, -length % period))
+            folded = folded.reshape(batch, -1, period, width).permute(0, 3, 1, 2)
+            unfolded = self.convolutions(folded).permute(0, 2, 3, 1).reshape(batch, -1, width)
+            result = result + weights[:, index, None, None] * unfolded[:, :length]
+        return result
+
+
+class TimesNetADBaseline(nn.Module):
+    """Reconstruct a window using frequency-guided 2D temporal convolutions."""
+
+    def __init__(
+        self, num_channels: int, context_length: int, d_model: int = 64,
+        depth: int = 2, top_k: int = 3,
+    ):
+        super().__init__()
+        if min(num_channels, context_length, d_model, depth, top_k) < 1:
+            raise ValueError("Channels, context, width, depth and top_k must be positive.")
+        self.num_channels = num_channels
+        self.context_length = context_length
+        self.normalization = RevIN(num_channels)
+        self.input_embedding = nn.Conv1d(num_channels, d_model, 3, padding=1, padding_mode="circular")
+        self.blocks = nn.ModuleList(_TimesBlock(d_model, top_k) for _ in range(depth))
+        self.layer_norm = nn.LayerNorm(d_model)
+        self.reconstruction_head = nn.Linear(d_model, num_channels)
+        angles = torch.arange(context_length)[:, None] * (
+            10000.0 ** (-torch.arange(0, d_model, 2) / d_model)
+        )
+        position = torch.empty(context_length, d_model)
+        position[:, 0::2] = angles.sin()
+        position[:, 1::2] = angles[:, :d_model // 2].cos()
+        self.register_buffer("position", position, persistent=False)
+
+    def reconstruct(self, x: Tensor) -> Tensor:
+        if x.ndim != 3 or x.shape[1:] != (self.context_length, self.num_channels):
+            raise ValueError(f"Expected input shape [B, {self.context_length}, {self.num_channels}].")
+        normalized, stats = self.normalization(x)
+        tokens = self.input_embedding(normalized.transpose(1, 2)).transpose(1, 2)
+        tokens = tokens + self.position.to(tokens.dtype)
+        for block in self.blocks:
+            tokens = self.layer_norm(block(tokens))
+        return self.normalization.denormalize(self.reconstruction_head(tokens), stats)
 
 
 class _CausalBlock(nn.Module):
@@ -191,15 +327,22 @@ class TS2VecBaseline(nn.Module):
     def __init__(
         self, num_channels: int, context_length: int, d_model: int = 64, depth: int = 2,
         horizon: int = 12, num_classes: int | None = None, encode_chunk_size: int = 4096,
+        official_mode: bool = False,
     ):
         super().__init__()
+        if official_mode:
+            d_model, depth = 320, 10
         if min(num_channels, context_length, d_model, depth, horizon, encode_chunk_size) < 1:
             raise ValueError("Channels, context, width, depth, horizon and chunk size must be positive.")
         self.num_channels = num_channels
         self.context_length = context_length
         self.encode_chunk_size = encode_chunk_size
-        self.input_projection = nn.Linear(num_channels, d_model)
-        self.encoder = nn.Sequential(*(_CausalBlock(d_model, 2 ** level) for level in range(depth)))
+        self.official_mode = official_mode
+        hidden_width = 64 if official_mode else d_model
+        self.input_projection = nn.Linear(num_channels, hidden_width)
+        self.encoder = nn.Sequential(*(_CausalBlock(hidden_width, 2 ** level) for level in range(depth)))
+        self.output_projection = nn.Linear(hidden_width, d_model) if official_mode else nn.Identity()
+        self.representation_dropout = nn.Dropout(0.1 if official_mode else 0.0)
         self.forecasting_head = nn.Linear(d_model, horizon * num_channels)
         self.classification_head = nn.Linear(d_model, num_classes) if num_classes is not None else None
 
@@ -214,7 +357,8 @@ class TS2VecBaseline(nn.Module):
             if mask:
                 hidden = torch.rand(tokens.shape[:2], device=x.device) < 0.5
                 tokens = tokens.masked_fill(hidden.unsqueeze(-1), 0)
-            encoded.append(self.encoder(tokens.transpose(1, 2)).transpose(1, 2))
+            features = self.encoder(tokens.transpose(1, 2)).transpose(1, 2)
+            encoded.append(self.representation_dropout(self.output_projection(features)))
         return torch.cat(encoded)
 
     def pretrain_loss(self, x: Tensor) -> Tensor:
@@ -253,4 +397,42 @@ class TS2VecBaseline(nn.Module):
         self._check_input(x)
         if self.classification_head is None:
             raise ValueError("Specify num_classes to enable classification.")
-        return self.classification_head(self._encode(x).amax(dim=1))
+        return self.classification_head(self.represent(x))
+
+    def represent(self, x: Tensor) -> Tensor:
+        """Return max-pooled, full-series representations."""
+        self._check_input(x)
+        return self._encode(x).amax(dim=1)
+
+
+@torch.no_grad()
+def fit_eval_rbf_kernel_ridge(
+    train: Tensor, labels: Tensor, validation: Tensor, val_labels: Tensor,
+    evaluation: dict[str, Tensor],
+) -> tuple[dict[str, Tensor], dict[str, float]]:
+    """Select RBF gamma and inverse ridge regularization C on validation accuracy."""
+    train, validation = train.double(), validation.double()
+    classes, targets = labels.unique(return_inverse=True)
+    targets = F.one_hot(targets, len(classes)).double()
+    train_dist = torch.cdist(train, train).square()
+    val_dist = torch.cdist(validation, train).square()
+    nonzero = train_dist[train_dist > 0]
+    scale = nonzero.median().item() if nonzero.numel() else 1.0
+    identity = torch.eye(len(train), dtype=train.dtype, device=train.device)
+    best_accuracy, best = -1.0, None
+    for gamma_factor in (0.25, 1.0, 4.0):
+        gamma = gamma_factor / scale
+        kernel = (-gamma * train_dist).exp()
+        val_kernel = (-gamma * val_dist).exp()
+        for c in (0.1, 1.0, 10.0, 100.0):
+            weights = torch.linalg.solve(kernel + identity / c, targets)
+            predicted = classes[(val_kernel @ weights).argmax(dim=1)]
+            accuracy = (predicted == val_labels).double().mean().item()
+            if accuracy > best_accuracy:
+                best_accuracy, best = accuracy, (c, gamma, weights)
+    c, gamma, weights = best
+    predictions = {}
+    for name, features in evaluation.items():
+        kernel = (-gamma * torch.cdist(features.double(), train).square()).exp()
+        predictions[name] = classes[(kernel @ weights).argmax(dim=1)]
+    return predictions, {"C": c, "gamma": gamma}

@@ -1,0 +1,50 @@
+{
+  "config": {
+    "dataset": "BasicMotions",
+    "pretrain_dataset": "BasicMotions",
+    "mode": "mode2",
+    "ablation": "shared_private",
+    "label_fraction": 1.0,
+    "patch_size": 4,
+    "d_model": 64,
+    "depth": 2,
+    "pretrain_epochs": 40,
+    "lp_epochs": 10,
+    "ft_epochs": 25,
+    "batch_size": 16,
+    "seed": 44,
+    "lr": 0.001,
+    "device": "cuda",
+    "amp": true,
+    "out_json": "results/fair_v2/cls_BasicMotions_f1.0_statemtm_s44.json"
+  },
+  "best_pretrain_loss": 3.1548601627349853,
+  "validation_source": "stratified_holdout",
+  "sample_counts": {
+    "train": 32,
+    "val": 8,
+    "test": 40,
+    "labeled_train": 32,
+    "pretrain": 40
+  },
+  "metrics": {
+    "train": {
+      "accuracy": 0.53125,
+      "precision": 0.47777777910232544,
+      "recall": 0.53125,
+      "f1": 0.4751131534576416
+    },
+    "val": {
+      "accuracy": 0.625,
+      "precision": 0.5416666865348816,
+      "recall": 0.625,
+      "f1": 0.5333333611488342
+    },
+    "test": {
+      "accuracy": 0.625,
+      "precision": 0.5632411241531372,
+      "recall": 0.625,
+      "f1": 0.5533008575439453
+    }
+  }
+}

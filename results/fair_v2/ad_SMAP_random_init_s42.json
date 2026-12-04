@@ -1,0 +1,31 @@
+{
+  "config": {
+    "dataset": "SMAP",
+    "model": "random_init",
+    "win_size": 100,
+    "step": 100,
+    "train_step": 50,
+    "patch_size": 4,
+    "d_model": 64,
+    "depth": 2,
+    "pretrain_epochs": 0,
+    "ft_epochs": 15,
+    "batch_size": 64,
+    "seed": 42,
+    "lr": 0.001,
+    "device": "cuda",
+    "amp": true,
+    "anomaly_ratio": 1.0,
+    "out_json": "results/fair_v2/ad_SMAP_random_init_s42.json"
+  },
+  "best_pretrain_loss": null,
+  "threshold": 7.318543081283565,
+  "num_test_timestamps": 427617,
+  "raw_precision": 0.14032697547683923,
+  "raw_recall": 0.0075325435132367995,
+  "raw_f1": 0.014297612437534702,
+  "pa_precision": 0.923406063180894,
+  "pa_recall": 0.5563295304958316,
+  "pa_f1": 0.6943376421864482,
+  "roc_auc": 0.43289754493201177
+}

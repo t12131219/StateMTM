@@ -1,0 +1,31 @@
+{
+  "config": {
+    "dataset": "MSL",
+    "model": "simmtm",
+    "win_size": 100,
+    "step": 100,
+    "train_step": 25,
+    "patch_size": 4,
+    "d_model": 64,
+    "depth": 2,
+    "pretrain_epochs": 15,
+    "ft_epochs": 10,
+    "batch_size": 64,
+    "seed": 44,
+    "lr": 0.001,
+    "device": "cuda",
+    "amp": true,
+    "anomaly_ratio": 1.0,
+    "out_json": "results/fair_v2/ad_MSL_simmtm_s44.json"
+  },
+  "best_pretrain_loss": 5.40102961871757,
+  "threshold": 0.0636657428741451,
+  "num_test_timestamps": 73729,
+  "raw_precision": 0.2317167051578137,
+  "raw_recall": 0.03875869173319598,
+  "raw_f1": 0.06640926640926641,
+  "pa_precision": 0.8737986848760748,
+  "pa_recall": 0.8897759464331703,
+  "pa_f1": 0.8817149419420697,
+  "roc_auc": 0.644628876553287
+}

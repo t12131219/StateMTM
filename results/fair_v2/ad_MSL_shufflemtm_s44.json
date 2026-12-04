@@ -1,0 +1,31 @@
+{
+  "config": {
+    "dataset": "MSL",
+    "model": "shufflemtm",
+    "win_size": 100,
+    "step": 100,
+    "train_step": 25,
+    "patch_size": 4,
+    "d_model": 64,
+    "depth": 2,
+    "pretrain_epochs": 15,
+    "ft_epochs": 10,
+    "batch_size": 64,
+    "seed": 44,
+    "lr": 0.001,
+    "device": "cuda",
+    "amp": true,
+    "anomaly_ratio": 1.0,
+    "out_json": "results/fair_v2/ad_MSL_shufflemtm_s44.json"
+  },
+  "best_pretrain_loss": 11857.206472346097,
+  "threshold": 0.028275362476706496,
+  "num_test_timestamps": 73729,
+  "raw_precision": 0.23270440251572327,
+  "raw_recall": 0.0333505021890291,
+  "raw_f1": 0.05833990314224575,
+  "pa_precision": 0.8884097739448582,
+  "pa_recall": 0.8754828740664434,
+  "pa_f1": 0.8818989558337117,
+  "roc_auc": 0.6347650259719774
+}

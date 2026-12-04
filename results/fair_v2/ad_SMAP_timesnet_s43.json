@@ -1,0 +1,31 @@
+{
+  "config": {
+    "dataset": "SMAP",
+    "model": "timesnet",
+    "win_size": 100,
+    "step": 100,
+    "train_step": 50,
+    "patch_size": 4,
+    "d_model": 64,
+    "depth": 2,
+    "pretrain_epochs": 0,
+    "ft_epochs": 15,
+    "batch_size": 64,
+    "seed": 43,
+    "lr": 0.001,
+    "device": "cuda",
+    "amp": true,
+    "anomaly_ratio": 1.0,
+    "out_json": "results/fair_v2/ad_SMAP_timesnet_s43.json"
+  },
+  "best_pretrain_loss": null,
+  "threshold": 0.3948138600587832,
+  "num_test_timestamps": 427617,
+  "raw_precision": 0.17381334556294428,
+  "raw_recall": 0.013858417434547316,
+  "raw_f1": 0.02567011531232538,
+  "pa_precision": 0.8971188715342223,
+  "pa_recall": 0.5744112915021208,
+  "pa_f1": 0.7003800840420433,
+  "roc_auc": 0.4438000093051198
+}

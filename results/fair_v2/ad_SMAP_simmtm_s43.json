@@ -1,0 +1,31 @@
+{
+  "config": {
+    "dataset": "SMAP",
+    "model": "simmtm",
+    "win_size": 100,
+    "step": 100,
+    "train_step": 50,
+    "patch_size": 4,
+    "d_model": 64,
+    "depth": 2,
+    "pretrain_epochs": 15,
+    "ft_epochs": 10,
+    "batch_size": 64,
+    "seed": 43,
+    "lr": 0.001,
+    "device": "cuda",
+    "amp": true,
+    "anomaly_ratio": 1.0,
+    "out_json": "results/fair_v2/ad_SMAP_simmtm_s43.json"
+  },
+  "best_pretrain_loss": 3.638997057478295,
+  "threshold": 0.021834399960935072,
+  "num_test_timestamps": 427617,
+  "raw_precision": 0.17848837209302326,
+  "raw_recall": 0.011225683779435424,
+  "raw_f1": 0.0211228842713637,
+  "pa_precision": 0.9262853118397371,
+  "pa_recall": 0.6492430890741553,
+  "pa_f1": 0.7634065331656509,
+  "roc_auc": 0.44944117018155116
+}

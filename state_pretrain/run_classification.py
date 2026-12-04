@@ -20,6 +20,7 @@ from state_pretrain.models.state_mtm import StateMTM
 
 
 DATA_ROOT = Path(__file__).resolve().parents[1] / "datasets"
+DATASET_NAMES = ("synthetic", "BasicMotions", "NATOPS", "Epilepsy", "Heartbeat", "SelfRegulationSCP1")
 
 
 def load_split(name: str, split: str, seed: int) -> tuple[Tensor, Tensor]:
@@ -160,6 +161,11 @@ def train_classifier(model, training, validation, args, device, autocast, scaler
         optimizer = torch.optim.AdamW(
             (parameter for parameter in model.parameters() if parameter.requires_grad), lr=args.lr,
         )
+        scheduler = (
+            torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=epochs)
+            if getattr(args, "cosine_lr", False) else None
+        )
+        stage_best, stalled = -1.0, 0
         for epoch in range(epochs):
             model.train(fine_tune)
             for samples, labels in training:
@@ -169,10 +175,18 @@ def train_classifier(model, training, validation, args, device, autocast, scaler
                 scaler.scale(loss).backward()
                 scaler.step(optimizer)
                 scaler.update()
+            if scheduler is not None:
+                scheduler.step()
             accuracy = evaluate(model, validation, device)["accuracy"]
             if accuracy > best_accuracy:
                 best_accuracy, best_state = accuracy, copy.deepcopy(model.state_dict())
             print(f"{stage} {epoch + 1} val_accuracy={accuracy:.6f}", flush=True)
+            if accuracy > stage_best:
+                stage_best, stalled = accuracy, 0
+            else:
+                stalled += 1
+                if getattr(args, "patience", 0) and stalled >= args.patience:
+                    break
         model.load_state_dict(best_state)
 
 
@@ -215,8 +229,8 @@ def classification_data(args, generator):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--dataset", default="synthetic")
-    parser.add_argument("--pretrain_dataset", help="Defaults to --dataset.")
+    parser.add_argument("--dataset", default="synthetic", choices=DATASET_NAMES)
+    parser.add_argument("--pretrain_dataset", choices=DATASET_NAMES, help="Defaults to --dataset.")
     parser.add_argument("--mode", default="mode2", choices=("mode1", "mode2"))
     parser.add_argument("--ablation", default="full", choices=(
         "full", "rec_only", "con_only", "shared_private", "no_lag_bias", "no_topk",

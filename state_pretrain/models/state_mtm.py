@@ -200,26 +200,38 @@ class StateMTM(nn.Module):
         if x.ndim != 3 or x.shape[1:] != (self.context_length, self.num_channels):
             raise ValueError(f"Expected input shape [B, {self.context_length}, {self.num_channels}].")
 
+    def _decode(self, encoded: Tensor, global_state: Tensor, visible: Tensor, positions: Tensor) -> Tensor:
+        batch_indices = torch.arange(len(encoded), device=encoded.device)[:, None]
+        state = global_state[batch_indices, positions][:, None].expand(-1, self.num_channels, -1, -1)
+        if self.private_proj is not None:
+            # Use the nearest visible patch from each channel to supply local context.
+            nearest = (positions.unsqueeze(-1) - visible.unsqueeze(1)).abs().argmin(dim=-1)
+            private = self.private_proj(encoded.mean(dim=2))
+            state = state + private.transpose(1, 2)[batch_indices, nearest].transpose(1, 2)
+        channels = self.channel.weight[None, :, None, :].expand_as(state)
+        return self.decoder(torch.cat((state, channels), dim=-1))
+
+    def reconstruct(self, x: Tensor) -> Tensor:
+        """Decode every patch from the unmasked encoder in input units."""
+        self._check_input(x)
+        visible, _ = self._partition(x, 0.0)
+        encoded, stats = self._encode(x, visible)
+        _, global_state = self._aggregate(self.state_projection(encoded), visible)
+        patches = self._decode(encoded, global_state, visible, visible)
+        return self.normalization.denormalize(patches.flatten(2).transpose(1, 2), stats)
+
     def forward(self, x: Tensor, mask_ratio: float | None = None) -> StateMTMOutput:
         """Sample one masked view and reconstruct its hidden patches in original units."""
         self._check_input(x)
         visible, masked = self._partition(x, self.mask_ratio if mask_ratio is None else mask_ratio)
         encoded, stats = self._encode(x, visible)
         local, global_state = self._aggregate(self.state_projection(encoded), visible)
-        batch_indices = torch.arange(x.size(0), device=x.device)[:, None]
-        masked_state = global_state[batch_indices, masked]
-        state = masked_state[:, None].expand(-1, self.num_channels, -1, -1)
-        if self.private_proj is not None:
-            # Use the nearest visible patch from each channel to supply local context.
-            nearest = (masked.unsqueeze(-1) - visible.unsqueeze(1)).abs().argmin(dim=-1)
-            private = self.private_proj(encoded.mean(dim=2))
-            state = state + private.transpose(1, 2)[batch_indices, nearest].transpose(1, 2)
-        channels = self.channel.weight[None, :, None, :].expand_as(state)
-        reconstruction = self.decoder(torch.cat((state, channels), dim=-1))
+        reconstruction = self._decode(encoded, global_state, visible, masked)
         reconstruction = (
             reconstruction * stats.scale.transpose(1, 2).unsqueeze(-1)
             + stats.mean.transpose(1, 2).unsqueeze(-1)
         )
+        batch_indices = torch.arange(x.size(0), device=x.device)[:, None]
         targets = self._patches(x).transpose(1, 2)[batch_indices, masked].transpose(1, 2)
         return StateMTMOutput(reconstruction, targets, masked, visible, local, global_state)
 
